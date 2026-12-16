@@ -42,7 +42,7 @@ services:
           memory: 256M
 
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.10.5-alpine
     restart: unless-stopped  # Automatically restart unless the service is explicitly stopped
     networks:
       - shortlink-internal
