@@ -16,6 +16,35 @@ class ShortlinkAllowedHostsTest extends TestCase
         $this->post('/url', ['url' => 'ftp://files.example.org/x'])->assertStatus(200);
     }
 
+    public function test_the_allow_list_is_parsed_from_the_environment(): void
+    {
+        $name = 'SHORTLINKS_ALLOWED_HOSTS';
+        $value = ' EUvsDisinfo.eu , *.Example.com,, ';
+        $previous = [getenv($name), $_ENV[$name] ?? null, $_SERVER[$name] ?? null];
+
+        putenv("$name=$value");
+        $_ENV[$name] = $value;
+        $_SERVER[$name] = $value;
+
+        try {
+            $config = require base_path('config/shortlinks.php');
+        } finally {
+            $previous[0] === false ? putenv($name) : putenv("$name={$previous[0]}");
+            if ($previous[1] === null) {
+                unset($_ENV[$name]);
+            } else {
+                $_ENV[$name] = $previous[1];
+            }
+            if ($previous[2] === null) {
+                unset($_SERVER[$name]);
+            } else {
+                $_SERVER[$name] = $previous[2];
+            }
+        }
+
+        $this->assertSame(['euvsdisinfo.eu', '*.example.com'], $config['allowed_hosts']);
+    }
+
     public function test_a_listed_host_is_accepted(): void
     {
         config(['shortlinks.allowed_hosts' => ['euvsdisinfo.eu', '*.example.com']]);
