@@ -47,10 +47,18 @@ class ShortlinkRateLimitTest extends TestCase
     {
         config(['shortlinks.create_rate_limit' => 1, 'utm.include' => false]);
 
-        $keyUrl = $this->post('/url', ['url' => 'https://example.com/page'])->json('data.key_url');
+        $keyUrl = $this->post('/url', ['url' => 'https://example.com/page'])
+            ->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->json('data.key_url');
+
+        $this->assertIsString($keyUrl);
+        $this->assertNotSame('', $keyUrl);
 
         for ($i = 1; $i <= 5; $i++) {
-            $this->get('/'.$keyUrl)->assertStatus(301);
+            $this->get('/'.$keyUrl)
+                ->assertStatus(301)
+                ->assertRedirect('https://example.com/page');
         }
     }
 }
