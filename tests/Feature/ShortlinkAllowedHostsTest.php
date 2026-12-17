@@ -95,4 +95,15 @@ class ShortlinkAllowedHostsTest extends TestCase
 
         $this->assertSame(0, Link::query()->count());
     }
+
+    public function test_existing_links_to_a_host_that_is_not_listed_still_redirect(): void
+    {
+        config(['utm.include' => false]);
+
+        $keyUrl = $this->post('/url', ['url' => 'https://evil.test/page'])->json('data.key_url');
+
+        config(['shortlinks.allowed_hosts' => ['euvsdisinfo.eu']]);
+
+        $this->get('/'.$keyUrl)->assertStatus(301)->assertRedirect('https://evil.test/page');
+    }
 }
