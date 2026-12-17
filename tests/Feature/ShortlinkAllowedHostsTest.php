@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Url\Link;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\LoadsShortlinksConfigWithEnv;
 use Tests\TestCase;
 
 class ShortlinkAllowedHostsTest extends TestCase
 {
+    use LoadsShortlinksConfigWithEnv;
     use RefreshDatabase;
 
     public function test_any_host_is_accepted_when_no_allow_list_is_configured(): void
@@ -18,29 +20,7 @@ class ShortlinkAllowedHostsTest extends TestCase
 
     public function test_the_allow_list_is_parsed_from_the_environment(): void
     {
-        $name = 'SHORTLINKS_ALLOWED_HOSTS';
-        $value = ' EUvsDisinfo.eu , *.Example.com,, ';
-        $previous = [getenv($name), $_ENV[$name] ?? null, $_SERVER[$name] ?? null];
-
-        putenv("$name=$value");
-        $_ENV[$name] = $value;
-        $_SERVER[$name] = $value;
-
-        try {
-            $config = require base_path('config/shortlinks.php');
-        } finally {
-            $previous[0] === false ? putenv($name) : putenv("$name={$previous[0]}");
-            if ($previous[1] === null) {
-                unset($_ENV[$name]);
-            } else {
-                $_ENV[$name] = $previous[1];
-            }
-            if ($previous[2] === null) {
-                unset($_SERVER[$name]);
-            } else {
-                $_SERVER[$name] = $previous[2];
-            }
-        }
+        $config = $this->loadShortlinksConfigWithEnv('SHORTLINKS_ALLOWED_HOSTS', ' EUvsDisinfo.eu , *.Example.com,, ');
 
         $this->assertSame(['euvsdisinfo.eu', '*.example.com'], $config['allowed_hosts']);
     }
