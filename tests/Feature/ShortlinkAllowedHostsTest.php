@@ -83,4 +83,16 @@ class ShortlinkAllowedHostsTest extends TestCase
 
         $this->assertSame(0, Link::query()->count());
     }
+
+    public function test_an_http_url_without_a_host_is_rejected_with_an_allow_list(): void
+    {
+        config(['shortlinks.allowed_hosts' => ['euvsdisinfo.eu']]);
+
+        // parse_url() gives a scheme and a path but no host
+        $this->postJson('/url', ['url' => 'https:/path'])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false);
+
+        $this->assertSame(0, Link::query()->count());
+    }
 }
