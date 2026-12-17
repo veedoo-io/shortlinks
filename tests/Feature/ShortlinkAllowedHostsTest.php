@@ -71,4 +71,16 @@ class ShortlinkAllowedHostsTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('url');
     }
+
+    public function test_a_url_that_cannot_be_parsed_is_rejected_with_an_allow_list(): void
+    {
+        config(['shortlinks.allowed_hosts' => ['euvsdisinfo.eu']]);
+
+        // parse_url() returns false for a port above 65535
+        $this->postJson('/url', ['url' => 'https://euvsdisinfo.eu:99999/'])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false);
+
+        $this->assertSame(0, Link::query()->count());
+    }
 }
