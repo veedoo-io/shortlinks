@@ -68,7 +68,7 @@ class RestrictShortlinkTargets
 
             if (str_starts_with($allowedHost, '*.')) {
                 // "*.example.com": any subdomain, matched with the leading dot.
-                if (strlen($allowedHost) > 2 && str_ends_with($host, substr($allowedHost, 1))) {
+                if (str_ends_with($host, substr($allowedHost, 1))) {
                     return true;
                 }
             } elseif ($allowedHost !== '' && $host === $allowedHost) {
