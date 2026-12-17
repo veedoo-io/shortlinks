@@ -67,5 +67,8 @@ class ShortlinkAllowedHostsTest extends TestCase
 
         $this->postJson('/url', [])->assertStatus(422)->assertJsonValidationErrors('url');
         $this->postJson('/url', ['url' => 'not a url'])->assertStatus(422);
+        $this->postJson('/url', ['url' => ['https://euvsdisinfo.eu/']])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('url');
     }
 }
