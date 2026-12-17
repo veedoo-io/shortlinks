@@ -12,6 +12,14 @@
  author_name: nullable,string - laravel 
  ```
 
+###### `protection`
+
+> `SHORTLINKS_API_SECRET` - when set, the request must send the same value in the `X-Shortlinks-Secret` header, otherwise `401`
+
+> `SHORTLINKS_ALLOWED_HOSTS`=`euvsdisinfo.eu,*.euvsdisinfo.eu` - when set, `url` must be http(s) on one of these hosts (`*.` = any subdomain), otherwise `422`
+
+> `SHORTLINKS_CREATE_RATE_LIMIT`=`30` - requests per minute per client address, then `429`
+
 ###### `answer api create`
 ```
 {

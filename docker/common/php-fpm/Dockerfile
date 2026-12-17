@@ -93,6 +93,9 @@ COPY --from=builder /usr/local/bin/docker-php-ext-* /usr/local/bin/
 # -----------------------------------------------------------
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
+# Do not advertise the PHP version in the X-Powered-By header
+RUN echo 'expose_php = Off' > "$PHP_INI_DIR/conf.d/zz-expose-php.ini"
+
 # Keep the image-provided FPM global config intact and add pool overrides separately
 COPY ./docker/common/php-fpm/conf.d/*.conf /usr/local/etc/php-fpm.d/
 # Update the variables_order to include E (for ENV)
