@@ -22,5 +22,7 @@ return [
     /*
      * How many short links one client address may create per minute.
      */
-    'create_rate_limit' => (int) env('SHORTLINKS_CREATE_RATE_LIMIT', 30),
+    'create_rate_limit' => filter_var(env('SHORTLINKS_CREATE_RATE_LIMIT', 30), FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'default' => 30],
+    ]),
 ];
