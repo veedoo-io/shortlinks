@@ -15,5 +15,6 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(301);
+        $response->assertRedirect(env('REDIRECT_URL', 'https://euvsdisinfo.eu'));
     }
 }
