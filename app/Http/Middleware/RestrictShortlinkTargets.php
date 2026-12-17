@@ -64,7 +64,7 @@ class RestrictShortlinkTargets
         }
 
         foreach ($allowedHosts as $allowedHost) {
-            $allowedHost = strtolower(trim((string) $allowedHost));
+            $allowedHost = rtrim(strtolower(trim((string) $allowedHost)), '.');
 
             if (str_starts_with($allowedHost, '*.')) {
                 // "*.example.com": any subdomain, matched with the leading dot.
