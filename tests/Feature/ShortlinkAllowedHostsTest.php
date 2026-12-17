@@ -53,6 +53,8 @@ class ShortlinkAllowedHostsTest extends TestCase
         $this->post('/url', ['url' => 'http://EUvsDisinfo.eu/other'])->assertStatus(200);
         $this->post('/url', ['url' => 'https://www.example.com/a'])->assertStatus(200);
         $this->post('/url', ['url' => 'https://a.b.example.com/a'])->assertStatus(200);
+        $this->post('/url', ['url' => 'https://euvsdisinfo.eu./report'])->assertStatus(200);
+        $this->post('/url', ['url' => 'https://www.example.com./report'])->assertStatus(200);
     }
 
     public function test_a_host_that_is_not_listed_is_rejected(): void
