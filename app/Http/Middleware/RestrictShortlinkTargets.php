@@ -71,7 +71,7 @@ class RestrictShortlinkTargets
                 if (str_ends_with($host, substr($allowedHost, 1))) {
                     return true;
                 }
-            } elseif ($allowedHost !== '' && $host === $allowedHost) {
+            } elseif ($host === $allowedHost) {
                 return true;
             }
         }
