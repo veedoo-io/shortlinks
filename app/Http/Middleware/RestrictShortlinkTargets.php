@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Helpers\ResponseUtil;
-use App\Service\Url\UrlParse;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,19 +44,20 @@ class RestrictShortlinkTargets
      */
     private function isAllowed(string $url, array $allowedHosts): bool
     {
-        try {
-            // The same parser builds the redirect target, so the host checked
-            // here is the host the short link will lead to.
-            $parsed = UrlParse::fromString($url);
-        } catch (\InvalidArgumentException) {
+        // UrlParse takes scheme and host from parse_url() too, so the host
+        // checked here is the host the short link will lead to. The query is
+        // not decoded, as only scheme and host matter.
+        $parts = parse_url($url);
+
+        if (!$parts) {
             return false;
         }
 
-        if (!in_array(strtolower($parsed->getScheme()), ['http', 'https'], true)) {
+        if (!in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)) {
             return false;
         }
 
-        $host = rtrim(strtolower($parsed->getHost()), '.');
+        $host = rtrim(strtolower($parts['host'] ?? ''), '.');
 
         if ($host === '') {
             return false;
