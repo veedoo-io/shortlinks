@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Url\Link;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ShortlinkRateLimitTest extends TestCase
@@ -41,6 +42,48 @@ class ShortlinkRateLimitTest extends TestCase
             ->assertStatus(200);
 
         $this->assertSame(4, Link::query()->count());
+    }
+
+    /**
+     * @return array<string, array{string, int}>
+     */
+    public static function rateLimitEnvValues(): array
+    {
+        return [
+            'positive' => ['5', 5],
+            'zero' => ['0', 30],
+            'negative' => ['-5', 30],
+            'non-numeric' => ['abc', 30],
+        ];
+    }
+
+    #[DataProvider('rateLimitEnvValues')]
+    public function test_the_rate_limit_config_falls_back_for_invalid_values(string $value, int $expected): void
+    {
+        $name = 'SHORTLINKS_CREATE_RATE_LIMIT';
+        $previous = [getenv($name), $_ENV[$name] ?? null, $_SERVER[$name] ?? null];
+
+        putenv("$name=$value");
+        $_ENV[$name] = $value;
+        $_SERVER[$name] = $value;
+
+        try {
+            $config = require base_path('config/shortlinks.php');
+        } finally {
+            $previous[0] === false ? putenv($name) : putenv("$name={$previous[0]}");
+            if ($previous[1] === null) {
+                unset($_ENV[$name]);
+            } else {
+                $_ENV[$name] = $previous[1];
+            }
+            if ($previous[2] === null) {
+                unset($_SERVER[$name]);
+            } else {
+                $_SERVER[$name] = $previous[2];
+            }
+        }
+
+        $this->assertSame($expected, $config['create_rate_limit']);
     }
 
     public function test_following_a_short_link_is_not_rate_limited(): void
