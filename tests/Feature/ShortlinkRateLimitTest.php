@@ -35,6 +35,12 @@ class ShortlinkRateLimitTest extends TestCase
             ->assertHeader('Retry-After');
 
         $this->assertSame(3, Link::query()->count());
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.2'])
+            ->post('/url', ['url' => 'https://example.com/page-5'])
+            ->assertStatus(200);
+
+        $this->assertSame(4, Link::query()->count());
     }
 
     public function test_following_a_short_link_is_not_rate_limited(): void
